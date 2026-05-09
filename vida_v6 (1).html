@@ -1,0 +1,739 @@
+
+<h2 class="sr-only">Painel pessoal de controle financeiro, hábitos, estudos e notas com livros.</h2>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);font-size:14px;color:var(--color-text-primary);background:transparent}
+.nav{display:flex;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:1.5rem;gap:2px}
+.ntab{display:flex;align-items:center;gap:7px;padding:10px 18px;font-size:13px;font-weight:500;color:var(--color-text-secondary);border-bottom:2px solid transparent;cursor:pointer;transition:.15s}
+.ntab:hover{color:var(--color-text-primary)}
+.ntab.on{color:var(--color-text-primary);border-bottom-color:var(--color-text-primary)}
+.ntab i{font-size:16px}
+.pg{display:none}.pg.on{display:block}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.1rem 1.2rem}
+.card+.card,.card+.g2,.g2+.card,.g3+.card,.g4+.card{margin-top:14px}
+.label{font-size:11px;font-weight:500;color:var(--color-text-secondary);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.label i{font-size:14px}
+.metric{font-size:28px;font-weight:500;line-height:1.1;margin-top:2px}
+.metric.sm{font-size:20px}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500}
+.pill.g{background:var(--color-background-success);color:var(--color-text-success)}
+.pill.r{background:var(--color-background-danger);color:var(--color-text-danger)}
+.pill.a{background:var(--color-background-warning);color:var(--color-text-warning)}
+.pill.b{background:var(--color-background-info);color:var(--color-text-info)}
+.pill.n{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+input,select,textarea{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);color:var(--color-text-primary);padding:8px 11px;font-size:13px;font-family:var(--font-sans);width:100%;transition:.15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--color-border-primary);background:var(--color-background-primary)}
+.frow{display:flex;gap:8px;margin-top:8px}.frow>*{flex:1}
+button{cursor:pointer;font-family:var(--font-sans);font-size:13px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);padding:8px 16px;background:transparent;color:var(--color-text-primary);transition:.15s;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+button:hover{background:var(--color-background-secondary)}
+button:active{transform:scale(.98)}
+.btn-p{background:var(--color-text-primary);border-color:var(--color-text-primary);color:var(--color-background-primary)}
+.btn-p:hover{opacity:.85}
+.seg{display:flex;gap:0;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:3px;width:100%}
+.seg button{flex:1;border:none;border-radius:6px;padding:7px;font-size:12px;background:transparent;color:var(--color-text-secondary)}
+.seg button.on{background:var(--color-background-primary);color:var(--color-text-primary);font-weight:500;border:0.5px solid var(--color-border-tertiary)}
+.row{display:flex;align-items:center;gap:8px}
+.sb{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mt{margin-top:14px}.mt-sm{margin-top:8px}
+.sep{border:none;border-top:0.5px solid var(--color-border-tertiary);margin:14px 0}
+.item{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:var(--border-radius-md);transition:.12s}
+.item:hover{background:var(--color-background-secondary)}
+.item.done{opacity:.4;text-decoration:line-through}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.dot.alta{background:#E24B4A}.dot.media{background:#BA7517}.dot.baixa{background:#639922}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:12px;border:0.5px solid var(--color-border-tertiary);cursor:pointer;transition:.12s;color:var(--color-text-secondary);background:transparent}
+.chip:hover{border-color:var(--color-border-secondary);color:var(--color-text-primary)}
+.chip.on{background:var(--color-background-secondary);color:var(--color-text-primary);border-color:var(--color-border-secondary);font-weight:500}
+.cal-wrap{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-dh{text-align:center;font-size:10px;font-weight:500;color:var(--color-text-secondary);padding:6px 0 3px}
+.cal-d{display:flex;flex-direction:column;align-items:center;padding:5px 2px 4px;border-radius:6px;min-height:34px;font-size:12px;gap:2px;transition:background .12s;cursor:pointer}
+.cal-d:hover{background:var(--color-background-secondary)}
+.cal-num{width:20px;height:20px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.cal-d.today .cal-num{background:var(--color-text-primary);color:var(--color-background-primary);font-size:11px;font-weight:500}
+.cal-d.sel-day{background:var(--color-background-info);border-radius:6px}
+.cal-d.sel-day .cal-num{background:var(--color-text-info);color:var(--color-background-primary);font-size:11px;font-weight:500}
+.cdot{width:5px;height:5px;border-radius:50%}
+.sim-box{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.1rem;margin-top:10px;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.sim-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:12px}
+.sim-row:last-child{border-bottom:none}
+.prog-track{height:10px;background:var(--color-background-secondary);border-radius:5px;position:relative;cursor:ew-resize;margin-top:6px}
+.prog-fill{height:100%;border-radius:5px;background:var(--color-text-success);pointer-events:none}
+.prog-thumb{position:absolute;top:50%;transform:translate(-50%,-50%);width:18px;height:18px;border-radius:50%;background:var(--color-background-primary);border:1.5px solid var(--color-text-success);cursor:ew-resize;pointer-events:all;transition:box-shadow .15s}
+.prog-thumb:hover,.prog-thumb.drag{box-shadow:0 0 0 4px var(--color-background-success)}
+.nota-item{padding:10px 12px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);margin-bottom:8px}
+.livro-item{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:10px;overflow:hidden}
+.livro-head{padding:11px 14px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;transition:background .12s}
+.livro-head:hover{background:var(--color-background-secondary)}
+.livro-body{padding:12px 14px;border-top:0.5px solid var(--color-border-tertiary);display:none}
+.livro-body.open{display:block}
+.nota-livro{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:9px 11px;margin-bottom:7px;font-size:12px;line-height:1.6}
+.nota-livro-data{font-size:10px;color:var(--color-text-secondary);margin-top:4px}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.bar-lbl{font-size:12px;color:var(--color-text-secondary);width:80px;flex-shrink:0;text-align:right}
+.bar-bg{flex:1;height:7px;background:var(--color-background-secondary);border-radius:4px;overflow:hidden}
+.bar-fg{height:100%;border-radius:4px;background:var(--color-border-danger)}
+.bar-val{font-size:11px;color:var(--color-text-secondary);width:56px;flex-shrink:0}
+.tx-row{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:var(--border-radius-md);font-size:12px;transition:.12s}
+.tx-row:hover{background:var(--color-background-secondary)}
+.empty{text-align:center;padding:2rem;font-size:13px;color:var(--color-text-secondary)}
+.modal-bg{background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;min-height:460px;margin-top:14px;border-radius:var(--border-radius-lg)}
+.modal-box{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;width:100%;max-width:480px}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.cbtn{padding:13px;font-size:15px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary);color:var(--color-text-primary);cursor:pointer;font-weight:500;transition:.12s;font-family:var(--font-sans)}
+.cbtn:hover{background:var(--color-background-primary)}
+.cbtn.op{color:#BA7517}
+.cbtn.eq{background:var(--color-text-primary);border-color:var(--color-text-primary);color:var(--color-background-primary)}
+.cbtn.cl{color:var(--color-text-danger)}
+.cdisp{text-align:right;font-size:22px;font-weight:500;padding:12px 14px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);min-height:52px;word-break:break-all;line-height:1.2}
+.preview-box{background:var(--color-background-warning);color:var(--color-text-warning);border-radius:var(--border-radius-md);padding:8px 12px;font-size:12px;margin-top:8px}
+.time-badge{font-size:11px;font-weight:500;color:var(--color-text-info);background:var(--color-background-info);padding:2px 7px;border-radius:10px;display:inline-flex;align-items:center;gap:3px}
+</style>
+
+<div class="nav">
+  <div class="ntab on" onclick="pg('fin',this)"><i class="ti ti-wallet" aria-hidden="true"></i>Financeiro</div>
+  <div class="ntab" onclick="pg('hab',this)"><i class="ti ti-check" aria-hidden="true"></i>Hábitos</div>
+  <div class="ntab" onclick="pg('est',this)"><i class="ti ti-school" aria-hidden="true"></i>Estudos</div>
+  <div class="ntab" onclick="pg('not',this)"><i class="ti ti-notes" aria-hidden="true"></i>Notas</div>
+</div>
+
+<!-- FINANCEIRO -->
+<div id="pg-fin" class="pg on">
+  <div class="g4">
+    <div class="card" style="grid-column:span 2">
+      <div class="label"><i class="ti ti-wallet" aria-hidden="true"></i>saldo atual</div>
+      <div class="metric" id="f-saldo">R$ 0,00</div>
+      <div style="margin-top:6px;display:flex;align-items:center;gap:8px">
+        <span id="f-saldo-pill" class="pill n">zerado</span>
+        <span style="font-size:11px;color:var(--color-text-secondary)">transações até hoje</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label"><i class="ti ti-arrow-up" aria-hidden="true"></i>entradas até hoje</div>
+      <div class="metric sm" id="f-ent">R$ 0,00</div>
+    </div>
+    <div class="card">
+      <div class="label"><i class="ti ti-arrow-down" aria-hidden="true"></i>saídas até hoje</div>
+      <div class="metric sm" id="f-sai">R$ 0,00</div>
+    </div>
+  </div>
+
+  <div class="g2 mt">
+    <div class="card">
+      <div class="label"><i class="ti ti-plus" aria-hidden="true"></i>lançar transação</div>
+      <div class="seg" style="margin-bottom:10px">
+        <button class="on" id="btn-ent" onclick="setTipo('entrada',this)">+ entrada</button>
+        <button id="btn-sai" onclick="setTipo('saida',this)">− saída</button>
+        <button id="btn-prev" onclick="setTipo('previsto',this)"><i class="ti ti-calendar-event" aria-hidden="true"></i> previsto</button>
+      </div>
+      <input type="text" id="f-desc" placeholder="descrição..." />
+      <div class="frow">
+        <input type="number" id="f-val" placeholder="R$ valor" />
+        <input type="date" id="f-dat" />
+      </div>
+      <div class="frow">
+        <select id="f-cat">
+          <option value="renda">renda</option>
+          <option value="moradia">moradia</option>
+          <option value="alimentação">alimentação</option>
+          <option value="transporte">transporte</option>
+          <option value="saúde">saúde</option>
+          <option value="lazer">lazer</option>
+          <option value="educação">educação</option>
+          <option value="reserva">reserva</option>
+          <option value="outro">outro</option>
+        </select>
+      </div>
+      <div id="f-preview" style="display:none" class="preview-box"></div>
+      <button class="btn-p mt-sm" style="width:100%" onclick="addTx()"><i class="ti ti-plus" aria-hidden="true"></i>adicionar</button>
+    </div>
+
+    <div class="card">
+      <div class="label row" style="justify-content:space-between;margin-bottom:8px">
+        <span><i class="ti ti-calendar" aria-hidden="true"></i>calendário — clique num dia</span>
+        <div class="row" style="gap:4px">
+          <button onclick="prevMF()" style="padding:4px 10px">‹</button>
+          <span id="f-cal-lbl" style="font-size:12px;font-weight:500"></span>
+          <button onclick="nextMF()" style="padding:4px 10px">›</button>
+        </div>
+      </div>
+      <div class="cal-wrap" id="f-cal-h"></div>
+      <div class="cal-wrap" id="f-cal-d"></div>
+      <div style="margin-top:8px;display:flex;gap:12px;flex-wrap:wrap">
+        <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-text-secondary)"><span style="width:6px;height:6px;border-radius:50%;background:#639922;display:inline-block"></span>entrada</span>
+        <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-text-secondary)"><span style="width:6px;height:6px;border-radius:50%;background:#E24B4A;display:inline-block"></span>saída</span>
+        <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-text-secondary)"><span style="width:6px;height:6px;border-radius:50%;background:#BA7517;display:inline-block"></span>previsto</span>
+      </div>
+
+      <!-- PAINEL DE SIMULAÇÃO -->
+      <div id="sim-panel" style="display:none">
+        <div class="sim-box">
+          <div class="sb" style="margin-bottom:10px">
+            <div>
+              <div style="font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.06em">simulação para</div>
+              <div style="font-size:15px;font-weight:500" id="sim-data-lbl"></div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:11px;color:var(--color-text-secondary)" id="sim-tipo-lbl"></div>
+              <div style="font-size:22px;font-weight:500" id="sim-saldo"></div>
+              <div id="sim-pill" class="pill n" style="margin-top:4px"></div>
+            </div>
+          </div>
+          <div class="sim-row">
+            <span style="color:var(--color-text-secondary)">entradas acumuladas</span>
+            <span style="color:var(--color-text-success);font-weight:500" id="sim-ent"></span>
+          </div>
+          <div class="sim-row">
+            <span style="color:var(--color-text-secondary)">saídas acumuladas</span>
+            <span style="color:var(--color-text-danger);font-weight:500" id="sim-sai"></span>
+          </div>
+          <div class="sim-row">
+            <span style="color:var(--color-text-secondary)">previstos nesse dia</span>
+            <span style="color:var(--color-text-warning);font-weight:500" id="sim-prev"></span>
+          </div>
+          <div id="sim-txs-lista" style="margin-top:10px"></div>
+          <button onclick="fecharSim()" style="width:100%;margin-top:10px;font-size:12px;padding:6px"><i class="ti ti-x" aria-hidden="true"></i>fechar simulação</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g2 mt">
+    <div class="card">
+      <div class="label"><i class="ti ti-chart-bar" aria-hidden="true"></i>gastos por categoria</div>
+      <div id="f-bars"><div class="empty">sem saídas até hoje</div></div>
+    </div>
+    <div class="card">
+      <div class="label"><i class="ti ti-list" aria-hidden="true"></i>histórico</div>
+      <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap" id="f-hist-chips">
+        <div class="chip on" onclick="hFiltTx('todos',this)">todos</div>
+        <div class="chip" onclick="hFiltTx('entrada',this)">entradas</div>
+        <div class="chip" onclick="hFiltTx('saida',this)">saídas</div>
+        <div class="chip" onclick="hFiltTx('previsto',this)">previstos</div>
+      </div>
+      <div id="f-hist" style="max-height:200px;overflow-y:auto"></div>
+    </div>
+  </div>
+
+  <div class="card mt">
+    <div class="label"><i class="ti ti-calculator" aria-hidden="true"></i>calculadora de planejamento</div>
+    <div class="g2">
+      <div>
+        <div class="cdisp" id="c-disp">0</div>
+        <div class="calc-grid">
+          <button class="cbtn cl" onclick="cClear()">C</button>
+          <button class="cbtn" onclick="cBk()">⌫</button>
+          <button class="cbtn op" onclick="cIn('%')">%</button>
+          <button class="cbtn op" onclick="cIn('/')">÷</button>
+          <button class="cbtn" onclick="cIn('7')">7</button>
+          <button class="cbtn" onclick="cIn('8')">8</button>
+          <button class="cbtn" onclick="cIn('9')">9</button>
+          <button class="cbtn op" onclick="cIn('*')">×</button>
+          <button class="cbtn" onclick="cIn('4')">4</button>
+          <button class="cbtn" onclick="cIn('5')">5</button>
+          <button class="cbtn" onclick="cIn('6')">6</button>
+          <button class="cbtn op" onclick="cIn('-')">−</button>
+          <button class="cbtn" onclick="cIn('1')">1</button>
+          <button class="cbtn" onclick="cIn('2')">2</button>
+          <button class="cbtn" onclick="cIn('3')">3</button>
+          <button class="cbtn op" onclick="cIn('+')">+</button>
+          <button class="cbtn" onclick="cIn('0')" style="grid-column:span 2">0</button>
+          <button class="cbtn" onclick="cIn('.')">.</button>
+          <button class="cbtn eq" onclick="cEq()">=</button>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:500;margin-bottom:8px">atalhos rápidos</div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <button onclick="cSet(saldoReal())" style="font-size:12px;text-align:left;justify-content:flex-start"><i class="ti ti-wallet" aria-hidden="true"></i>usar saldo atual</button>
+          <button onclick="cIn('*0.1')" style="font-size:12px;text-align:left;justify-content:flex-start"><i class="ti ti-percentage" aria-hidden="true"></i>10% de reserva</button>
+          <button onclick="cIn('*12')" style="font-size:12px;text-align:left;justify-content:flex-start"><i class="ti ti-calendar" aria-hidden="true"></i>× 12 meses</button>
+          <button onclick="cIn('/2')" style="font-size:12px;text-align:left;justify-content:flex-start"><i class="ti ti-divide" aria-hidden="true"></i>dividir por 2</button>
+          <button onclick="cIn('/3')" style="font-size:12px;text-align:left;justify-content:flex-start"><i class="ti ti-divide" aria-hidden="true"></i>dividir por 3</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HÁBITOS -->
+<div id="pg-hab" class="pg">
+  <div class="g2">
+    <div class="card">
+      <div class="label"><i class="ti ti-plus" aria-hidden="true"></i>nova atividade</div>
+      <input type="text" id="h-nome" placeholder="nome da atividade..." />
+      <div class="frow">
+        <select id="h-prio">
+          <option value="alta">🔴 alta prioridade</option>
+          <option value="media" selected>🟡 média prioridade</option>
+          <option value="baixa">🟢 baixa prioridade</option>
+        </select>
+      </div>
+      <div class="frow">
+        <input type="date" id="h-dat" />
+        <input type="time" id="h-hora" />
+      </div>
+      <input type="text" id="h-obs" placeholder="obs rápida (opcional)..." style="margin-top:8px" />
+      <button class="btn-p mt-sm" style="width:100%" onclick="addHab()"><i class="ti ti-plus" aria-hidden="true"></i>adicionar</button>
+    </div>
+    <div class="card">
+      <div class="label row" style="justify-content:space-between">
+        <span><i class="ti ti-calendar" aria-hidden="true"></i>calendário</span>
+        <div class="row" style="gap:4px">
+          <button onclick="prevMH()" style="padding:4px 10px">‹</button>
+          <span id="h-cal-lbl" style="font-size:12px;font-weight:500"></span>
+          <button onclick="nextMH()" style="padding:4px 10px">›</button>
+        </div>
+      </div>
+      <div class="cal-wrap" id="h-cal-h"></div>
+      <div class="cal-wrap" id="h-cal-d"></div>
+      <div style="margin-top:8px;display:flex;gap:12px;flex-wrap:wrap">
+        <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-text-secondary)"><span style="width:6px;height:6px;border-radius:50%;background:#E24B4A;display:inline-block"></span>alta</span>
+        <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-text-secondary)"><span style="width:6px;height:6px;border-radius:50%;background:#BA7517;display:inline-block"></span>média</span>
+        <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-text-secondary)"><span style="width:6px;height:6px;border-radius:50%;background:#639922;display:inline-block"></span>baixa</span>
+      </div>
+    </div>
+  </div>
+  <div class="card mt">
+    <div class="sb" style="margin-bottom:10px">
+      <div class="label" style="margin:0"><i class="ti ti-list-check" aria-hidden="true"></i>atividades</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap" id="h-chips">
+        <div class="chip on" onclick="hFilt('todas',this)">todas</div>
+        <div class="chip" onclick="hFilt('alta',this)">🔴 alta</div>
+        <div class="chip" onclick="hFilt('media',this)">🟡 média</div>
+        <div class="chip" onclick="hFilt('baixa',this)">🟢 baixa</div>
+        <div class="chip" onclick="hFilt('hoje',this)">hoje</div>
+        <div class="chip" onclick="hFilt('pendentes',this)">pendentes</div>
+      </div>
+    </div>
+    <div id="h-lista"></div>
+  </div>
+</div>
+
+<!-- ESTUDOS -->
+<div id="pg-est" class="pg">
+  <div class="g2">
+    <div class="card">
+      <div class="label"><i class="ti ti-plus" aria-hidden="true"></i>novo tema</div>
+      <input type="text" id="e-nome" placeholder="ex: Python, Inglês, Finanças..." />
+      <input type="text" id="e-sub" placeholder="onde estou agora (ex: capítulo 3)..." style="margin-top:8px" />
+      <div class="frow"><select id="e-status">
+        <option value="ativo">em andamento</option>
+        <option value="pausado">pausado</option>
+        <option value="concluido">concluído</option>
+      </select></div>
+      <textarea id="e-nota" placeholder="anotações e próximos passos..." style="margin-top:8px;min-height:80px;resize:vertical"></textarea>
+      <button class="btn-p mt-sm" style="width:100%" onclick="addEst()"><i class="ti ti-plus" aria-hidden="true"></i>adicionar tema</button>
+    </div>
+    <div class="card">
+      <div class="label"><i class="ti ti-player-play" aria-hidden="true"></i>continuar de onde parei</div>
+      <div id="e-continue"></div>
+      <div class="sep"></div>
+      <div class="g3">
+        <div style="text-align:center"><div style="font-size:22px;font-weight:500;color:var(--color-text-success)" id="e-ca">0</div><div style="font-size:11px;color:var(--color-text-secondary)">ativos</div></div>
+        <div style="text-align:center"><div style="font-size:22px;font-weight:500;color:var(--color-text-warning)" id="e-cp">0</div><div style="font-size:11px;color:var(--color-text-secondary)">pausados</div></div>
+        <div style="text-align:center"><div style="font-size:22px;font-weight:500;color:var(--color-text-info)" id="e-cc">0</div><div style="font-size:11px;color:var(--color-text-secondary)">concluídos</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card mt">
+    <div class="label"><i class="ti ti-stack-2" aria-hidden="true"></i>todos os temas</div>
+    <div id="e-lista"></div>
+  </div>
+</div>
+
+<!-- NOTAS -->
+<div id="pg-not" class="pg">
+  <div class="g2">
+    <div>
+      <div class="card">
+        <div class="label"><i class="ti ti-pencil" aria-hidden="true"></i>nova nota</div>
+        <input type="text" id="n-titulo" placeholder="título..." />
+        <div class="frow"><select id="n-tipo">
+          <option value="obs">obs / rápida</option>
+          <option value="planejamento">planejamento</option>
+          <option value="reflexao">reflexão</option>
+          <option value="livre">página livre</option>
+        </select></div>
+        <textarea id="n-corpo" placeholder="escreva aqui..." style="margin-top:8px;min-height:120px;resize:vertical"></textarea>
+        <button class="btn-p mt-sm" style="width:100%" onclick="addNota()"><i class="ti ti-device-floppy" aria-hidden="true"></i>salvar</button>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="label"><i class="ti ti-books" aria-hidden="true"></i>adicionar livro</div>
+        <input type="text" id="l-titulo" placeholder="título do livro..." />
+        <input type="text" id="l-autor" placeholder="autor (opcional)..." style="margin-top:8px" />
+        <div class="frow"><select id="l-status">
+          <option value="quero">quero ler</option>
+          <option value="lendo">lendo</option>
+          <option value="lido">lido</option>
+        </select></div>
+        <button class="btn-p mt-sm" style="width:100%" onclick="addLivro()"><i class="ti ti-book-upload" aria-hidden="true"></i>adicionar</button>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="label"><i class="ti ti-notes" aria-hidden="true"></i>notas</div>
+        <div id="n-lista" style="max-height:260px;overflow-y:auto"><div class="empty">nenhuma nota</div></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="sb" style="margin-bottom:10px">
+          <div class="label" style="margin:0"><i class="ti ti-books" aria-hidden="true"></i>estante</div>
+          <div style="display:flex;gap:5px" id="l-chips">
+            <div class="chip on" style="font-size:11px" onclick="lFilt('todos',this)">todos</div>
+            <div class="chip" style="font-size:11px" onclick="lFilt('quero',this)">quero ler</div>
+            <div class="chip" style="font-size:11px" onclick="lFilt('lendo',this)">lendo</div>
+            <div class="chip" style="font-size:11px" onclick="lFilt('lido',this)">lido</div>
+          </div>
+        </div>
+        <div id="l-lista"><div class="empty">nenhum livro</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL LIVRO -->
+<div id="l-modal" style="display:none">
+  <div class="modal-bg">
+    <div class="modal-box">
+      <div class="sb" style="margin-bottom:12px">
+        <div>
+          <div style="font-weight:500;font-size:15px" id="lm-titulo"></div>
+          <div style="font-size:12px;color:var(--color-text-secondary)" id="lm-autor"></div>
+        </div>
+        <button onclick="fecharLM()" style="padding:4px 10px"><i class="ti ti-x" aria-hidden="true"></i></button>
+      </div>
+      <div id="lm-notas" style="max-height:220px;overflow-y:auto;margin-bottom:12px"></div>
+      <textarea id="lm-nova" placeholder="nova anotação..." style="min-height:70px;resize:vertical"></textarea>
+      <button class="btn-p" style="width:100%;margin-top:8px" onclick="saveLMnota()"><i class="ti ti-plus" aria-hidden="true"></i>salvar anotação</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const _n=new Date();
+const TODAY=_n.getFullYear()+'-'+String(_n.getMonth()+1).padStart(2,'0')+'-'+String(_n.getDate()).padStart(2,'0');
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const DSEM=['dom','seg','ter','qua','qui','sex','sáb'];
+
+let txs=[],habs=[],ests=[],notas=[],livros=[];
+let tipoTx='entrada';
+let fMes=_n.getMonth(),fAno=_n.getFullYear();
+let hMes=_n.getMonth(),hAno=_n.getFullYear();
+let cExpr='';
+let hFiltro='todas',lFiltro='todos',txFiltro='todos';
+let lmId=null;
+let simDia=null;
+
+function pg(name,el){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('pg-'+name).classList.add('on');
+  el.classList.add('on');
+}
+
+function fmt(v){
+  return 'R$\u00a0'+Math.abs(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+// Saldo real = só transações (entrada/saída) até TODAY
+function saldoReal(){
+  return txs.filter(t=>t.tipo!=='previsto'&&t.dat<=TODAY).reduce((a,t)=>t.tipo==='entrada'?a+t.val:a-t.val,0);
+}
+
+// Simulação para uma data específica:
+// - entradas e saídas até essa data (inclusive)
+// - previstos: mostra os do dia separado, mas inclui no saldo simulado para dar a projeção completa
+function simularDia(dat){
+  const ent=txs.filter(t=>t.tipo==='entrada'&&t.dat<=dat).reduce((a,t)=>a+t.val,0);
+  const sai=txs.filter(t=>t.tipo==='saida'&&t.dat<=dat).reduce((a,t)=>a+t.val,0);
+  const prevDia=txs.filter(t=>t.tipo==='previsto'&&t.dat===dat).reduce((a,t)=>a+t.val,0);
+  const saldo=ent-sai; // saldo real sem contar previstos
+  const saldoComPrev=saldo+prevDia; // projeção se os previstos entrarem
+  return {ent,sai,prevDia,saldo,saldoComPrev};
+}
+
+function fmtDiaLbl(dat){
+  const [y,m,d]=dat.split('-');
+  return `${parseInt(d)} de ${MESES[parseInt(m)-1]} de ${y}`;
+}
+
+function calCliqueFinanceiro(dat){
+  if(simDia===dat){fecharSim();return;}
+  simDia=dat;
+  renderCalFin();
+  const s=simularDia(dat);
+  const isFut=dat>TODAY;
+  const isPast=dat<TODAY;
+  document.getElementById('sim-panel').style.display='block';
+  document.getElementById('sim-data-lbl').textContent=fmtDiaLbl(dat);
+  document.getElementById('sim-tipo-lbl').textContent=isFut?'projeção para esse dia':isPast?'saldo nesse dia':'saldo atual';
+  document.getElementById('sim-saldo').textContent=fmt(isFut?s.saldoComPrev:s.saldo);
+  const pill=document.getElementById('sim-pill');
+  const v=isFut?s.saldoComPrev:s.saldo;
+  if(v>0){pill.className='pill g';pill.textContent='positivo';}
+  else if(v<0){pill.className='pill r';pill.textContent='negativo';}
+  else{pill.className='pill n';pill.textContent='zerado';}
+  document.getElementById('sim-ent').textContent=fmt(s.ent);
+  document.getElementById('sim-sai').textContent=fmt(s.sai);
+  document.getElementById('sim-prev').textContent=s.prevDia>0?fmt(s.prevDia):'nenhum';
+
+  // lista as tx do dia
+  const txDia=txs.filter(t=>t.dat===dat);
+  const lista=document.getElementById('sim-txs-lista');
+  if(txDia.length){
+    lista.innerHTML=`<div style="font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">lançamentos nesse dia</div>`+
+    txDia.map(t=>{
+      const cls=t.tipo==='previsto'?'pill a':t.tipo==='entrada'?'pill g':'pill r';
+      return `<div class="sim-row"><span class="${cls}" style="font-size:10px">${t.tipo}</span><span style="flex:1;padding:0 8px">${t.desc}</span><span style="font-weight:500">${fmt(t.val)}</span></div>`;
+    }).join('');
+  } else {
+    lista.innerHTML=`<div style="font-size:12px;color:var(--color-text-secondary);margin-top:6px;text-align:center">nenhum lançamento nesse dia</div>`;
+  }
+  if(isFut){
+    lista.innerHTML+=`<div style="font-size:11px;color:var(--color-text-secondary);margin-top:8px;padding:6px 8px;background:var(--color-background-warning);border-radius:var(--border-radius-md)"><i class="ti ti-info-circle" style="font-size:12px;vertical-align:-2px" aria-hidden="true"></i> projeção inclui previstos do dia no saldo</div>`;
+  }
+}
+
+function fecharSim(){
+  simDia=null;
+  document.getElementById('sim-panel').style.display='none';
+  renderCalFin();
+}
+
+function setTipo(t,el){
+  tipoTx=t;
+  document.querySelectorAll('.seg button').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  updatePreview();
+}
+
+function updatePreview(){
+  const val=parseFloat(document.getElementById('f-val').value)||0;
+  const dat=document.getElementById('f-dat').value;
+  const prev=document.getElementById('f-preview');
+  if(!val||!dat){prev.style.display='none';return;}
+  if(tipoTx==='previsto'){prev.style.display='block';prev.textContent='Lançamento previsto — não entra no saldo atual.';}
+  else if(dat>TODAY){prev.style.display='block';prev.textContent='Data futura — só vai entrar no saldo quando chegar esse dia.';}
+  else{prev.style.display='none';}
+}
+document.getElementById('f-val').addEventListener('input',updatePreview);
+document.getElementById('f-dat').addEventListener('input',updatePreview);
+
+function addTx(){
+  const desc=document.getElementById('f-desc').value.trim();
+  const val=parseFloat(document.getElementById('f-val').value);
+  const dat=document.getElementById('f-dat').value;
+  const cat=document.getElementById('f-cat').value;
+  if(!desc||isNaN(val)||val<=0||!dat)return;
+  txs.unshift({id:Date.now(),tipo:tipoTx,desc,val,dat,cat});
+  document.getElementById('f-desc').value='';
+  document.getElementById('f-val').value='';
+  document.getElementById('f-preview').style.display='none';
+  renderFin();renderCalFin();
+  if(simDia)calCliqueFinanceiro(simDia); // atualiza simulação se aberta
+}
+
+function remTx(id){
+  txs=txs.filter(t=>t.id!==id);
+  renderFin();renderCalFin();
+  if(simDia)calCliqueFinanceiro(simDia);
+}
+
+function renderFin(){
+  const real=saldoReal();
+  const entTotal=txs.filter(t=>t.tipo==='entrada'&&t.dat<=TODAY).reduce((a,t)=>a+t.val,0);
+  const saiTotal=txs.filter(t=>t.tipo==='saida'&&t.dat<=TODAY).reduce((a,t)=>a+t.val,0);
+  document.getElementById('f-saldo').textContent=fmt(real);
+  document.getElementById('f-ent').textContent=fmt(entTotal);
+  document.getElementById('f-sai').textContent=fmt(saiTotal);
+  const pill=document.getElementById('f-saldo-pill');
+  if(real>0){pill.className='pill g';pill.textContent='positivo';}
+  else if(real<0){pill.className='pill r';pill.textContent='negativo';}
+  else{pill.className='pill n';pill.textContent='zerado';}
+
+  const cats={};
+  txs.filter(t=>t.tipo==='saida'&&t.dat<=TODAY).forEach(t=>{cats[t.cat]=(cats[t.cat]||0)+t.val;});
+  const bars=document.getElementById('f-bars');
+  if(!Object.keys(cats).length){bars.innerHTML='<div class="empty">sem saídas até hoje</div>';}
+  else{const mx=Math.max(...Object.values(cats));bars.innerHTML=Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bar-row"><span class="bar-lbl">${k}</span><div class="bar-bg"><div class="bar-fg" style="width:${(v/mx*100).toFixed(0)}%"></div></div><span class="bar-val">${fmt(v)}</span></div>`).join('');}
+
+  let lista=txFiltro==='todos'?txs:txs.filter(t=>t.tipo===txFiltro);
+  document.getElementById('f-hist').innerHTML=lista.slice(0,30).map(t=>{
+    const dim=t.tipo==='previsto'||(t.tipo!=='previsto'&&t.dat>TODAY);
+    const cls=t.tipo==='previsto'?'pill a':t.tipo==='entrada'?'pill g':'pill r';
+    const lbl=t.tipo==='previsto'?'previsto':t.tipo==='entrada'?'entrada':'saída';
+    return `<div class="tx-row"${dim?' style="opacity:.5"':''}>
+      <span class="${cls}" style="font-size:11px">${lbl}</span>
+      <span style="flex:1;padding:0 10px;font-size:12px">${t.desc}</span>
+      <span style="font-size:11px;color:var(--color-text-secondary)">${t.dat}</span>
+      <span style="font-size:12px;font-weight:500;margin-left:8px">${fmt(t.val)}</span>
+      <button onclick="remTx(${t.id})" style="padding:2px 7px;margin-left:4px;border:none" aria-label="remover"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>`;
+  }).join('')||'<div class="empty">sem lançamentos</div>';
+}
+
+function hFiltTx(f,el){txFiltro=f;document.querySelectorAll('#f-hist-chips .chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');renderFin();}
+
+function renderCalFin(){
+  document.getElementById('f-cal-lbl').textContent=`${MESES[fMes]} ${fAno}`;
+  document.getElementById('f-cal-h').innerHTML=DSEM.map(d=>`<div class="cal-dh">${d}</div>`).join('');
+  const p1=new Date(fAno,fMes,1).getDay();
+  const dm=new Date(fAno,fMes+1,0).getDate();
+  let html='';
+  for(let i=0;i<p1;i++)html+='<div></div>';
+  for(let d=1;d<=dm;d++){
+    const k=`${fAno}-${String(fMes+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isHj=k===TODAY;
+    const isSel=k===simDia;
+    const diasTx=txs.filter(t=>t.dat===k);
+    let dots='';
+    if(diasTx.some(t=>t.tipo==='entrada')) dots+=`<div class="cdot" style="background:#639922"></div>`;
+    if(diasTx.some(t=>t.tipo==='saida'))   dots+=`<div class="cdot" style="background:#E24B4A"></div>`;
+    if(diasTx.some(t=>t.tipo==='previsto'))dots+=`<div class="cdot" style="background:#BA7517"></div>`;
+    html+=`<div class="cal-d${isHj?' today':''}${isSel?' sel-day':''}" onclick="calCliqueFinanceiro('${k}')">
+      <div class="cal-num">${d}</div>
+      ${dots?`<div style="display:flex;gap:2px;justify-content:center">${dots}</div>`:''}
+    </div>`;
+  }
+  document.getElementById('f-cal-d').innerHTML=html;
+}
+function prevMF(){if(fMes===0){fMes=11;fAno--;}else fMes--;renderCalFin();}
+function nextMF(){if(fMes===11){fMes=0;fAno++;}else fMes++;renderCalFin();}
+
+function renderCalH(){
+  document.getElementById('h-cal-lbl').textContent=`${MESES[hMes]} ${hAno}`;
+  document.getElementById('h-cal-h').innerHTML=DSEM.map(d=>`<div class="cal-dh">${d}</div>`).join('');
+  const p1=new Date(hAno,hMes,1).getDay();
+  const dm=new Date(hAno,hMes+1,0).getDate();
+  let html='';
+  for(let i=0;i<p1;i++)html+='<div></div>';
+  for(let d=1;d<=dm;d++){
+    const k=`${hAno}-${String(hMes+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isHj=k===TODAY;
+    const diasH=habs.filter(h=>h.dat===k&&!h.feito);
+    let dot='';
+    if(diasH.length){const c=diasH.some(h=>h.prio==='alta')?'#E24B4A':diasH.some(h=>h.prio==='media')?'#BA7517':'#639922';dot=`<div class="cdot" style="background:${c}"></div>`;}
+    html+=`<div class="cal-d${isHj?' today':''}"><div class="cal-num">${d}</div>${dot}</div>`;
+  }
+  document.getElementById('h-cal-d').innerHTML=html;
+}
+function prevMH(){if(hMes===0){hMes=11;hAno--;}else hMes--;renderCalH();}
+function nextMH(){if(hMes===11){hMes=0;hAno++;}else hMes++;renderCalH();}
+
+function addHab(){
+  const nome=document.getElementById('h-nome').value.trim();
+  if(!nome)return;
+  habs.push({id:Date.now(),nome,prio:document.getElementById('h-prio').value,dat:document.getElementById('h-dat').value,hora:document.getElementById('h-hora').value,obs:document.getElementById('h-obs').value.trim(),feito:false});
+  document.getElementById('h-nome').value='';document.getElementById('h-obs').value='';document.getElementById('h-hora').value='';
+  renderHabs();renderCalH();
+}
+function renderHabs(){
+  const hj=TODAY;
+  let lista=habs;
+  if(hFiltro==='alta')lista=habs.filter(h=>h.prio==='alta');
+  else if(hFiltro==='media')lista=habs.filter(h=>h.prio==='media');
+  else if(hFiltro==='baixa')lista=habs.filter(h=>h.prio==='baixa');
+  else if(hFiltro==='hoje')lista=habs.filter(h=>h.dat===hj);
+  else if(hFiltro==='pendentes')lista=habs.filter(h=>!h.feito);
+  lista=[...lista].sort((a,b)=>['alta','media','baixa'].indexOf(a.prio)-['alta','media','baixa'].indexOf(b.prio));
+  const el=document.getElementById('h-lista');
+  if(!lista.length){el.innerHTML='<div class="empty">nenhuma atividade</div>';return;}
+  el.innerHTML=lista.map(h=>{
+    const meta=[];
+    if(h.dat)meta.push(h.dat);
+    if(h.hora)meta.push(`<span class="time-badge"><i class="ti ti-clock" style="font-size:11px" aria-hidden="true"></i>${h.hora}</span>`);
+    if(h.obs)meta.push(`<span style="color:var(--color-text-secondary)">${h.obs}</span>`);
+    return `<div class="item${h.feito?' done':''}"><div class="dot ${h.prio}"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">${h.nome}</div>${meta.length?`<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:3px;font-size:11px">${meta.join('')}</div>`:''}</div><div class="row" style="gap:4px;flex-shrink:0"><button onclick="togHab(${h.id})" style="padding:4px 10px;font-size:12px">${h.feito?'desfazer':'✓'}</button><button onclick="delHab(${h.id})" style="padding:4px 8px;border:none" aria-label="remover"><i class="ti ti-x" aria-hidden="true"></i></button></div></div>`;
+  }).join('');
+}
+function togHab(id){const h=habs.find(h=>h.id===id);if(h){h.feito=!h.feito;renderHabs();renderCalH();}}
+function delHab(id){habs=habs.filter(h=>h.id!==id);renderHabs();renderCalH();}
+function hFilt(f,el){hFiltro=f;document.querySelectorAll('#h-chips .chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');renderHabs();}
+
+function addEst(){
+  const nome=document.getElementById('e-nome').value.trim();
+  if(!nome)return;
+  ests.push({id:Date.now(),nome,sub:document.getElementById('e-sub').value.trim(),status:document.getElementById('e-status').value,nota:document.getElementById('e-nota').value.trim(),prog:0,criado:new Date().toLocaleDateString('pt-BR')});
+  document.getElementById('e-nome').value='';document.getElementById('e-sub').value='';document.getElementById('e-nota').value='';
+  renderEsts();
+}
+function renderEsts(){
+  document.getElementById('e-ca').textContent=ests.filter(e=>e.status==='ativo').length;
+  document.getElementById('e-cp').textContent=ests.filter(e=>e.status==='pausado').length;
+  document.getElementById('e-cc').textContent=ests.filter(e=>e.status==='concluido').length;
+  const atv=ests.filter(e=>e.status==='ativo').slice(0,3);
+  document.getElementById('e-continue').innerHTML=atv.length?atv.map(e=>`<div style="padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:13px"><span style="font-weight:500">${e.nome}</span>${e.sub?`<span style="color:var(--color-text-secondary);font-size:12px"> · ${e.sub}</span>`:''}<div class="prog-track" id="ct-${e.id}"><div class="prog-fill" id="cf-${e.id}" style="width:${e.prog}%"></div><div class="prog-thumb" id="cb-${e.id}" style="left:${e.prog}%"></div></div><span style="font-size:11px;color:var(--color-text-secondary)" id="cv-${e.id}">${e.prog}%</span></div>`).join(''):'<div style="font-size:13px;color:var(--color-text-secondary)">adicione temas ativos</div>';
+  atv.forEach(e=>initDrag(e.id,'ct-','cf-','cb-','cv-'));
+  const sc={ativo:'pill g',pausado:'pill a',concluido:'pill b'};
+  const el=document.getElementById('e-lista');
+  if(!ests.length){el.innerHTML='<div class="empty">nenhum tema</div>';return;}
+  el.innerHTML=ests.map(e=>`<div style="border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:12px 14px;margin-bottom:10px"><div class="sb"><div><span style="font-weight:500">${e.nome}</span>${e.sub?`<span class="pill n" style="margin-left:8px;font-size:11px">${e.sub}</span>`:''}</div><div class="row" style="gap:6px"><span class="${sc[e.status]}">${e.status}</span><button onclick="delEst(${e.id})" style="padding:3px 8px;border:none" aria-label="remover"><i class="ti ti-x" aria-hidden="true"></i></button></div></div>${e.nota?`<div style="font-size:12px;color:var(--color-text-secondary);margin-top:6px;line-height:1.6">${e.nota}</div>`:''}<div style="margin-top:10px"><div class="sb" style="margin-bottom:4px"><span style="font-size:11px;color:var(--color-text-secondary)">progresso — arraste</span><span style="font-size:12px;font-weight:500;color:var(--color-text-success)" id="pv-${e.id}">${e.prog}%</span></div><div class="prog-track" id="pt-${e.id}"><div class="prog-fill" id="pf-${e.id}" style="width:${e.prog}%"></div><div class="prog-thumb" id="pb-${e.id}" style="left:${e.prog}%"></div></div></div><div style="font-size:10px;color:var(--color-text-secondary);margin-top:6px">desde ${e.criado}</div></div>`).join('');
+  ests.forEach(e=>initDrag(e.id,'pt-','pf-','pb-','pv-'));
+}
+function initDrag(id,tp,fp,bp,vp){
+  const track=document.getElementById(tp+id),fill=document.getElementById(fp+id),thumb=document.getElementById(bp+id);
+  if(!track)return;
+  let dragging=false;
+  function set(cx){const r=track.getBoundingClientRect();const p=Math.round(Math.max(0,Math.min(100,(cx-r.left)/r.width*100)));fill.style.width=p+'%';thumb.style.left=p+'%';const e=ests.find(e=>e.id===id);if(e){e.prog=p;const v=document.getElementById(vp+id);if(v)v.textContent=p+'%';}}
+  track.addEventListener('mousedown',e=>{dragging=true;thumb.classList.add('drag');set(e.clientX);e.preventDefault();});
+  thumb.addEventListener('mousedown',e=>{dragging=true;thumb.classList.add('drag');e.preventDefault();e.stopPropagation();});
+  document.addEventListener('mousemove',e=>{if(dragging)set(e.clientX);});
+  document.addEventListener('mouseup',()=>{if(dragging){dragging=false;thumb.classList.remove('drag');renderEsts();}});
+  track.addEventListener('touchstart',e=>{dragging=true;set(e.touches[0].clientX);e.preventDefault();},{passive:false});
+  document.addEventListener('touchmove',e=>{if(dragging)set(e.touches[0].clientX);},{passive:true});
+  document.addEventListener('touchend',()=>{if(dragging){dragging=false;renderEsts();}});
+}
+function delEst(id){ests=ests.filter(e=>e.id!==id);renderEsts();}
+
+function addNota(){
+  const titulo=document.getElementById('n-titulo').value.trim(),corpo=document.getElementById('n-corpo').value.trim();
+  if(!titulo&&!corpo)return;
+  notas.unshift({id:Date.now(),titulo:titulo||'sem título',corpo,tipo:document.getElementById('n-tipo').value,criado:new Date().toLocaleString('pt-BR')});
+  document.getElementById('n-titulo').value='';document.getElementById('n-corpo').value='';
+  renderNotas();
+}
+function renderNotas(){
+  const el=document.getElementById('n-lista');
+  if(!notas.length){el.innerHTML='<div class="empty">nenhuma nota</div>';return;}
+  const tc={obs:'pill n',planejamento:'pill b',reflexao:'pill a',livre:'pill g'};
+  el.innerHTML=notas.map(n=>`<div class="nota-item"><div class="sb"><span style="font-weight:500;font-size:13px">${n.titulo}</span><div class="row" style="gap:6px"><span class="${tc[n.tipo]}">${n.tipo}</span><button onclick="delNota(${n.id})" style="padding:2px 7px;border:none" aria-label="remover"><i class="ti ti-x" aria-hidden="true"></i></button></div></div>${n.corpo?`<div style="font-size:12px;color:var(--color-text-secondary);margin-top:6px;white-space:pre-wrap;line-height:1.6">${n.corpo}</div>`:''}<div style="font-size:10px;color:var(--color-text-secondary);margin-top:6px">${n.criado}</div></div>`).join('');
+}
+function delNota(id){notas=notas.filter(n=>n.id!==id);renderNotas();}
+
+function addLivro(){
+  const titulo=document.getElementById('l-titulo').value.trim();
+  if(!titulo)return;
+  livros.unshift({id:Date.now(),titulo,autor:document.getElementById('l-autor').value.trim(),status:document.getElementById('l-status').value,notas:[],criado:new Date().toLocaleDateString('pt-BR')});
+  document.getElementById('l-titulo').value='';document.getElementById('l-autor').value='';
+  renderLivros();
+}
+function renderLivros(){
+  const el=document.getElementById('l-lista');
+  const lista=lFiltro==='todos'?livros:livros.filter(l=>l.status===lFiltro);
+  if(!lista.length){el.innerHTML='<div class="empty">nenhum livro</div>';return;}
+  const sc={quero:'pill b',lendo:'pill a',lido:'pill g'};
+  const sl={quero:'quero ler',lendo:'lendo',lido:'lido'};
+  el.innerHTML=lista.map(l=>`<div class="livro-item"><div class="livro-head" onclick="toggleLivro(${l.id})"><div><div style="font-weight:500;font-size:13px">${l.titulo}</div>${l.autor?`<div style="font-size:11px;color:var(--color-text-secondary)">${l.autor}</div>`:''}</div><div class="row" style="gap:6px">${l.notas.length?`<span class="pill n">${l.notas.length} nota${l.notas.length>1?'s':''}</span>`:''}<span class="${sc[l.status]}">${sl[l.status]}</span><button onclick="event.stopPropagation();abrirLM(${l.id})" style="padding:4px 9px;font-size:12px" title="anotar"><i class="ti ti-pencil" aria-hidden="true"></i></button><button onclick="event.stopPropagation();delLivro(${l.id})" style="padding:4px 8px;border:none" aria-label="remover"><i class="ti ti-x" aria-hidden="true"></i></button></div></div><div class="livro-body" id="lb-${l.id}">${l.notas.length?l.notas.map(n=>`<div class="nota-livro">${n.texto}<div class="nota-livro-data">${n.data}</div></div>`).join(''):'<div style="font-size:12px;color:var(--color-text-secondary);padding:4px 0 6px">nenhuma anotação — clique no lápis para adicionar</div>'}</div></div>`).join('');
+}
+function toggleLivro(id){const b=document.getElementById('lb-'+id);if(b)b.classList.toggle('open');}
+function delLivro(id){livros=livros.filter(l=>l.id!==id);renderLivros();}
+function lFilt(f,el){lFiltro=f;document.querySelectorAll('#l-chips .chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');renderLivros();}
+function abrirLM(id){const l=livros.find(l=>l.id===id);if(!l)return;lmId=id;document.getElementById('lm-titulo').textContent=l.titulo;document.getElementById('lm-autor').textContent=l.autor||'';document.getElementById('lm-nova').value='';renderLMnotas(l);document.getElementById('l-modal').style.display='block';}
+function renderLMnotas(l){document.getElementById('lm-notas').innerHTML=l.notas.length?l.notas.map((n,i)=>`<div class="nota-livro"><div class="sb"><span>${n.texto}</span><button onclick="delLMnota(${l.id},${i})" style="padding:2px 6px;border:none;opacity:.5" aria-label="remover"><i class="ti ti-x" aria-hidden="true"></i></button></div><div class="nota-livro-data">${n.data}</div></div>`).join(''):'<div class="empty" style="padding:1rem">nenhuma anotação ainda</div>';}
+function saveLMnota(){const txt=document.getElementById('lm-nova').value.trim();if(!txt||!lmId)return;const l=livros.find(l=>l.id===lmId);if(!l)return;l.notas.push({texto:txt,data:new Date().toLocaleString('pt-BR')});document.getElementById('lm-nova').value='';renderLMnotas(l);renderLivros();}
+function delLMnota(lid,idx){const l=livros.find(l=>l.id===lid);if(!l)return;l.notas.splice(idx,1);renderLMnotas(l);renderLivros();}
+function fecharLM(){document.getElementById('l-modal').style.display='none';lmId=null;}
+
+function cIn(v){if(cExpr==='0'||cExpr==='Erro')cExpr='';cExpr+=v;document.getElementById('c-disp').textContent=cExpr||'0';}
+function cEq(){try{const r=eval(cExpr.replace(/÷/g,'/').replace(/×/g,'*'));cExpr=String(parseFloat(r.toFixed(8)));document.getElementById('c-disp').textContent=parseFloat(r.toFixed(6));}catch{document.getElementById('c-disp').textContent='Erro';cExpr='Erro';}}
+function cClear(){cExpr='';document.getElementById('c-disp').textContent='0';}
+function cBk(){cExpr=cExpr.slice(0,-1)||'';document.getElementById('c-disp').textContent=cExpr||'0';}
+function cSet(v){cExpr=String(parseFloat(v.toFixed(2)));document.getElementById('c-disp').textContent=cExpr;}
+
+document.getElementById('f-dat').value=TODAY;
+document.getElementById('h-dat').value=TODAY;
+renderFin();renderCalFin();renderCalH();renderEsts();renderNotas();renderLivros();renderHabs();
+</script>
